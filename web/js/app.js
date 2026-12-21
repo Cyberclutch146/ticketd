@@ -73,10 +73,10 @@ const App = (() => {
   const me = (refresh) => (mePromise && !refresh ? mePromise : (mePromise = api('GET', '/api/auth/me').catch(() => null)));
 
   async function initNav() {
-    const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+    const norm = (p) => p.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/';
+    const here = norm(location.pathname);
     document.querySelectorAll('.site nav a').forEach((a) => {
-      const target = a.getAttribute('href').replace(/\.html$/, '') || '/';
-      if (target === here) a.setAttribute('aria-current', 'page');
+      if (norm(a.getAttribute('href')) === here) a.setAttribute('aria-current', 'page');
     });
     const slot = document.getElementById('auth-link');
     const user = await me();
