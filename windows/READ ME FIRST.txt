@@ -25,5 +25,8 @@ Nothing needs to be installed.
 
 Lost the admin password?  Close the black window, then double-click "Reset Admin Password".
 
+A full step-by-step manual for beginners (customers, admin, show days, problems)
+is in the file  USER GUIDE.txt  in this folder.
+
 This is a demo: payments are pretend, the OTP is always 123456, and the shows are samples.
 Only this laptop can open the site (localhost).

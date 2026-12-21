@@ -23,7 +23,7 @@ The site runs on **your own computer**; nobody else can see it unless you set th
 5. **Write down the admin password** shown in the black window. It appears only the first time (see below).
 6. To stop the site, close the black window. To start it again, double-click **Start Ticket Site** again. Your shows and bookings are saved in `ticketd.db` in the same folder.
 
-The same instructions are in `READ ME FIRST.txt` inside the zip. It is a single 2 MB program with no other software needed.
+The same instructions are in `READ ME FIRST.txt` inside the zip, and **`USER GUIDE.txt`** is a complete step-by-step manual written for someone who has never used anything technical (booking, running the box office, adding shows, show-day routine, backups, fixing problems). [Read it here](windows/USER%20GUIDE.txt). It is a single 2 MB program with no other software needed.
 
 ### Linux
 

@@ -29,6 +29,6 @@ $CC -O2 -std=c11 -Wall -Wextra -DMHD_W32LIB -I"$W" -I"$W/mhd/include" \
   -static -L"$W/mhd/lib" -lmicrohttpd -lws2_32 -lbcrypt
 
 cp -r "$ROOT/web" "$ROOT/sql" "$OUT/"
-cp "$ROOT/windows/Start Ticket Site.bat" "$ROOT/windows/Reset Admin Password.bat" "$ROOT/windows/READ ME FIRST.txt" "$OUT/"
+cp "$ROOT"/windows/*.bat "$ROOT"/windows/*.txt "$OUT/"
 ( cd "$ROOT/dist" && rm -f ticketd-windows.zip && zip -qr ticketd-windows.zip ticketd-windows )
 echo "Built: $ROOT/dist/ticketd-windows.zip"

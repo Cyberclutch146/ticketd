@@ -1,0 +1,272 @@
+KOLKATA THEATRE TICKETS - USER GUIDE
+====================================
+
+This guide is for people who have never done anything technical. If you can use
+Facebook or WhatsApp, you can use this. Every step says exactly what to click and
+what you should see.
+
+
+WHAT IS THIS?
+-------------
+A small website that lives on YOUR laptop. People (or you, pretending to be a
+customer) can look at the theatre's shows and book tickets. You, as the "box
+office", can add shows, see who booked, and mark bookings as paid.
+
+Important things to know before you start:
+
+  * It is a DEMO. No real money moves. "Payment" is you clicking "Mark paid"
+    when someone hands you cash.
+  * There is no real SMS. Whenever the site asks for a code (an "OTP"), the
+    code is always:   123456
+  * The site works on THIS laptop only. Other phones and computers cannot open it.
+  * The shows you see at the start are fake sample shows. You can change or hide
+    them (see Part 4).
+
+
+PART 1 - STARTING THE SITE (every time)
+---------------------------------------
+
+First time only - get the files ready:
+
+  1. You should have a file called  ticketd-windows.zip
+  2. Right-click it. Click "Extract All...". Click "Extract".
+     A normal folder opens. This is your "ticket folder". Remember where it is
+     (for example inside Documents). Do NOT keep using it from inside the zip.
+
+Starting:
+
+  3. Open the ticket folder. Find the file called  Start Ticket Site
+     (it may show as "Start Ticket Site.bat"). Double-click it.
+
+  4. Maybe you see a blue box: "Windows protected your PC".
+        -> Click the small words  "More info"
+        -> Click the button  "Run anyway"
+     This is normal. It only appears because the program is not from a big
+     company. Nothing is wrong.
+
+  5. Maybe you see a box about the "Windows Defender Firewall".
+        -> Click  "Cancel"  (the site works without it).
+
+  6. A BLACK window opens with writing in it. Do not be scared. Do NOT close it
+     while you are using the site. A moment later your web browser opens
+     the site by itself.
+
+  7. If the browser does not open, open it yourself (Chrome, Edge...) and type
+     this into the address bar at the top, then press Enter:
+
+          localhost:8080
+
+THE ADMIN PASSWORD (very important, first time only):
+
+  The very first time, the black window shows something like this:
+
+          Admin account ready.
+            phone:    9000000000
+            password: kR7pQm2XvT9aBc4d
+
+  That password is made up fresh for you and is shown ONLY ONCE.
+  Write it on paper or take a photo with your phone RIGHT NOW.
+  (If you lose it, see Part 8.)
+
+Stopping:
+
+  When you are finished, close the black window (click the X in its corner).
+  The site stops. Your shows and bookings are saved. Next time, start again with
+  step 3. You will NOT get a new password - the old one still works.
+
+
+PART 2 - WHAT A CUSTOMER SEES (try it yourself!)
+------------------------------------------------
+
+Open  localhost:8080  in the browser.
+
+  * The home page lists upcoming shows. The first, big one is the next show.
+  * Under the heading, "All / Plays / Events" lets you show only plays or only
+    events.
+  * Click any show to see more: where, when, how long, the price, and how many
+    seats are left.
+
+To book tickets:
+
+  1. Click a show, then use the  -  and  +  buttons to choose how many tickets.
+  2. Click  Book.
+  3. Type a 10-digit mobile number (it must start with 6, 7, 8 or 9) and click
+     "Send OTP". Nothing is really sent - that is normal.
+  4. Type the code  123456  and click "Verify and continue".
+  5. Type your name and email. Click  "Confirm booking".
+  6. You now see your TICKET, with a reference like  TK-4GB5STAB.
+     The customer shows this reference at the theatre door and pays there.
+     It is marked "unpaid" until the box office marks it paid.
+
+To see or cancel a booking later:
+
+  * Click "My bookings" at the top. You can log in again with the same phone
+    number and the code 123456.
+  * A booking that is still "unpaid" has a "Cancel booking" button. The seats go
+    back on sale.
+
+Light and dark: the word "Dark" (top right) switches the look. Click it again
+to go back. The site remembers your choice.
+
+
+PART 3 - BEING THE BOX OFFICE (admin)
+-------------------------------------
+
+Go to:   localhost:8080/admin/
+
+  1. In "Admin phone" type  9000000000
+  2. In "Password" type the admin password you wrote down.
+  3. In "OTP" type  123456   (you do not need to press "Send OTP")
+  4. Click the  "Log in"  button.
+
+You now see the admin area. Along the top there are four pages:
+
+  DASHBOARD  - four quick numbers: upcoming shows, total bookings, bookings not
+               yet paid, and money taken so far.
+  SHOWS      - all the shows. Add, change, hide or cancel them.
+  VENUES     - the places where shows happen (addresses).
+  BOOKINGS   - every booking. This is the page you use at the door.
+
+"View site" takes you back to the customer pages. "Log out" signs you out.
+
+If you type the password wrong 5 times, the login locks for 5 minutes. Just wait
+and try again carefully.
+
+
+PART 4 - ADDING AND CHANGING SHOWS
+----------------------------------
+
+Admin -> SHOWS -> click "New show". A form appears. Fill it in:
+
+  Title (English)            Required. The name of the show.
+  Title (Bengali, optional)  Type the Bengali name here if you have one. It is
+                             shown big on the website.
+  Type                       "Play" or "Event".
+  Venue                      Pick from the list. (Add venues first in the VENUES
+                             page if the place is not there yet.)
+  Starts (Kolkata time)      Pick the date and time using the little calendar.
+  Duration (minutes)         How long the show is, for example 90.
+  Price per ticket           In rupees. Type 0 for a free event.
+  Capacity                   The total number of seats you will sell.
+  Booking                    "Bookable here"  = people book on this site.
+                             "Partner site"   = a button sends them to another
+                                                website (you type its address).
+                             "Not bookable"   = information only, no button.
+  Status                     "Published" = visible. "Hidden" = nobody sees it.
+                             "Cancelled" = the show is off.
+  Description                Anything you want to tell people.
+
+Click  "Save show".  Look at the home page - your show is there.
+
+To CHANGE a show later: find it in the list and click its "Edit" button.
+Other buttons on each row: "Hide" / "Publish" (show or hide it) and "Cancel show".
+You can never set the capacity lower than the tickets already sold.
+
+To get rid of the fake sample shows: click "Hide" on each one.
+
+Note: cancelling a SHOW does not cancel the bookings people already made. Go to
+BOOKINGS and cancel or refund those yourself.
+
+To add a VENUE: Admin -> VENUES -> New venue. Type a name and an address. Save.
+
+
+PART 5 - A SHOW DAY (what you actually do)
+------------------------------------------
+
+Before the show:
+  * Start the site (Part 1) and log in to the admin area.
+  * Keep the BOOKINGS page open.
+
+When a customer arrives with their reference (like TK-4GB5STAB):
+  1. In BOOKINGS, type the reference (or their name or phone number) into the
+     search box and click "Filter".
+  2. Check it is the right person and show.
+  3. They pay you in cash. You click  "Mark paid".  Its payment word changes to
+     "paid". Done - let them in.
+
+If someone does not come, or asks for money back:
+  * "Cancel" gives the seats back so someone else can book them.
+  * "Mark refunded" is for when you gave money back after it was paid.
+
+The filters above the list help you find things: choose one show, or choose
+"unpaid" in the payment box to see only people who still owe, then click "Filter".
+
+What the little coloured dots mean:
+  green dot  = paid / active / published     (all good)
+  amber dot  = unpaid / hidden               (waiting)
+  red dot    = cancelled / refunded          (not happening)
+
+
+PART 6 - KEEPING YOUR DATA SAFE
+-------------------------------
+
+Everything (shows, bookings, the admin password) lives in ONE file in your ticket
+folder called:   ticketd.db
+
+  * Do NOT delete it, move it, or rename it (unless you want to start again).
+  * BACKUP: when the site is stopped, copy that one file to a USB stick or
+    email it to yourself. To restore, put it back in the ticket folder.
+  * START AGAIN FROM ZERO: close the site, delete ticketd.db, start the site.
+    You get the fake sample shows back and a NEW admin password.
+
+
+PART 7 - THE FEW WORDS YOU MIGHT MEET
+-------------------------------------
+
+  Admin           The box-office person. That is you.
+  OTP             The 6-digit code. In this demo it is always 123456.
+  Booking         One order. It can contain several tickets.
+  Reference       The short code on a ticket, like TK-4GB5STAB.
+  Published       Visible to customers.  Hidden = not visible.
+  localhost:8080  The address of the site on your laptop.
+  Browser         The program you use for websites (Chrome, Edge, ...).
+  Black window    The program running the site. Closing it stops the site.
+
+
+PART 8 - WHEN SOMETHING GOES WRONG
+----------------------------------
+
+"The site will not open / this site can't be reached"
+   The black window is probably closed. Double-click "Start Ticket Site" again.
+
+"The black window shows a red error, or says it could not listen"
+   The site is already running in another black window. Close all black windows
+   and start again.
+
+"The black window closes immediately"
+   You started it from inside the zip. Extract all files first (Part 1).
+
+"I forgot the admin password"
+   Close the black window. In the ticket folder double-click
+   "Reset Admin Password". Type any name, then 9000000000 as the number. It prints
+   a new password. Write it down. Then start the site normally.
+
+"The page looks broken or old"
+   Press the keys  Ctrl + Shift + R  together to reload it fresh.
+
+"It says the login is locked"
+   You typed the password wrong 5 times. Wait 5 minutes.
+
+"A customer says the code does not work"
+   The code is always  123456  (six digits, no spaces).
+
+"My antivirus complains"
+   The program is not digitally signed, so some antivirus programs are suspicious
+   of it. If you trust where you got it, choose "Allow".
+
+"Nobody else can open the site on their phone"
+   Correct. It is built to work on this one laptop only. That is a limit of
+   the demo, not a mistake you made.
+
+
+QUICK CHEAT SHEET
+-----------------
+
+   Start:        double-click  "Start Ticket Site"
+   Site:         localhost:8080
+   Admin page:   localhost:8080/admin/
+   Admin phone:  9000000000
+   Code (OTP):   123456
+   Password:     the one you wrote down (shown once, the first time)
+   Stop:         close the black window
+   Your data:    the file ticketd.db - back it up!
