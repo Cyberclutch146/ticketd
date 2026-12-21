@@ -54,7 +54,7 @@ static const char *mime_for(const char *path)
         {".html", "text/html; charset=utf-8"}, {".css", "text/css; charset=utf-8"},
         {".js", "application/javascript; charset=utf-8"}, {".svg", "image/svg+xml"},
         {".png", "image/png"}, {".ico", "image/x-icon"}, {".json", "application/json"},
-        {".txt", "text/plain; charset=utf-8"},
+        {".txt", "text/plain; charset=utf-8"}, {".woff2", "font/woff2"},
     };
     for (size_t i = 0; i < sizeof types / sizeof types[0]; i++)
         if (strcmp(dot, types[i].ext) == 0) return types[i].type;
