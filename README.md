@@ -10,41 +10,61 @@ Ticket booking for a small Kolkata theatre group. One C program serves both the 
 
 ## 1. Get it running
 
-### Linux, or Windows with WSL2 (Ubuntu) — recommended
+You need a computer with Windows 10/11, or Linux. The program runs the website on **your own computer**; nobody else can see it unless you set that up.
+
+### On Windows
+
+**One-time setup (about 10 minutes, needs internet):**
+
+1. Click the Start menu, type **PowerShell**, right-click it and choose **Run as administrator**.
+2. Type this and press Enter:
+   ```
+   wsl --install -d Ubuntu
+   ```
+3. Restart the computer when it asks. After the restart a window called **Ubuntu** opens by itself and asks you to choose a username and password. Pick anything simple and **remember the password**: you will need it once in step 3 below. (Nothing shows on screen while you type a password. That is normal.)
+
+**Every time you want to use the site:**
+
+1. Open the `ticketd` folder and **double-click `start.bat`**.
+2. A black window opens. The first time it installs a few things (it asks for the Ubuntu password from the setup above), builds the program, and starts it. This takes a minute or two.
+3. Your browser opens the site. If it does not, open **http://localhost:8080** yourself.
+4. **Copy the admin password** shown in the black window (see below). It is shown only once.
+5. To stop the site, close the black window (or press `Ctrl+C` in it).
+
+### On Linux
 
 ```bash
-sudo apt install build-essential libmicrohttpd-dev libsqlite3-dev libssl-dev
 cd ticketd
-make          # builds ./ticketd
-make run      # starts the server on http://localhost:8080
+./start.sh
 ```
 
-Open **http://localhost:8080** in your browser. On Windows with WSL2 this works from the Windows browser too.
+It installs what is missing (it asks for your password), builds, starts the site and opens the browser. Stop it with `Ctrl+C`.
 
-Run everything **from the project folder**: the server reads `sql/` and `web/` relative to where you start it.
+### The admin password
 
-### First run: write down the admin password
-
-The first time the server starts, it creates `ticketd.db`, loads the sample shows, creates the admin, and prints the password **once**:
+The first time the site starts, it creates its database (`ticketd.db`) with sample shows and an admin account, and prints this in the black window:
 
 ```
-Loaded SAMPLE data (venues and shows are placeholders).
 Admin account ready.
   phone:    9000000000
   password: <random, shown only this once>
 ```
 
-Lost it? Reset it (stop the server first, to be safe):
+Write it down. Later runs do not show it again. If you lose it, see [Troubleshooting](#8-troubleshooting).
+
+### Doing it by hand (optional)
+
+If you prefer typing commands, in a Linux or WSL terminal inside the `ticketd` folder:
 
 ```bash
-./ticketd --create-admin "Your Name" 9XXXXXXXXX
+sudo apt install build-essential libmicrohttpd-dev libsqlite3-dev libssl-dev
+make          # builds the program
+make run      # starts the site on http://localhost:8080
 ```
 
-This prints a new random password. If an admin already exists, they are updated.
+Always run from inside the project folder: the program looks for its `sql/` and `web/` folders there.
 
-### Stop and restart
-
-`Ctrl+C` stops the server. `make run` starts it again with the same database, so nothing is lost. To start completely fresh, stop the server and delete `ticketd.db`.
+`Ctrl+C` stops it. Starting it again keeps all your data. To start completely fresh, stop the site and delete the file `ticketd.db`.
 
 ---
 
@@ -111,7 +131,7 @@ make apitest    # HTTP: starts a throwaway server and checks the API with curl (
 
 Both need Linux or WSL (they use `fork`, `/tmp`, `curl` and `bash`). `make test` currently runs 47 checks and `make apitest` runs 116; all should pass.
 
-Other make targets: `make` (build), `make run`, `make clean`.
+Tests are for developers; you do not need them to use the site. Other make targets: `make` (build), `make run`, `make clean`.
 
 ---
 
@@ -147,6 +167,8 @@ Other make targets: `make` (build), `make run`, `make clean`.
 ## 7. Project layout
 
 ```
+start.bat           double-click launcher for Windows (uses WSL)
+start.sh            one-step launcher for Linux / WSL
 Makefile            build, run, test targets
 sql/                schema.sql, seed.sql (sample data)
 src/                C source: main, http, handlers (routes), auth, db, json, util
@@ -165,10 +187,12 @@ web/                static site served by the program
 
 | Problem | Fix |
 |---|---|
-| `make` says a header is missing | Install the dependencies from section 1. |
-| Page loads but is unstyled or blank | You started the server from the wrong folder. `cd` into `ticketd` and run it again. |
-| "Address already in use" | Another program is on port 8080. Use `PORT=9000 make run`, or stop the old server. |
-| Forgot the admin password | `./ticketd --create-admin "Name" 9XXXXXXXXX` prints a new one. |
+| `start.bat` says WSL is not installed | Do the one-time Windows setup in section 1, then double-click again. |
+| The black window says the build failed | Close it and run `start.bat` again. If it keeps failing, copy the last lines of the window and ask for help. |
+| `make` says a header is missing | Run `./start.sh` once, or install the packages listed under "Doing it by hand". |
+| Page loads but is unstyled or blank | The site was started from the wrong folder. Use `start.bat` / `start.sh`, which always start in the right one. |
+| "Port 8080 is already in use" | The site is probably already running in another black window. Close that one, or start on another port: `PORT=9000 ./start.sh` and open http://localhost:9000. |
+| Forgot the admin password | Stop the site, open an Ubuntu window (Start menu, type Ubuntu), go to the folder (`cd /mnt/c/Users/YOURNAME/Downloads/arkodsa/ticketd`, or wherever you put it), then run `./ticketd --create-admin "Your Name" 9XXXXXXXXX`. It prints a new password. |
 | Admin login locked | Wait 5 minutes. |
 | Want to reset all data | Stop the server, delete `ticketd.db`, start again (you get a new admin password). |
 | Bengali titles look like a plain sans font | The 190 KB font is still loading. Reload once; it is cached afterwards. |
@@ -186,4 +210,4 @@ Deliberate shortcuts for a college project:
 - No `Secure` cookie flag (plain HTTP on localhost). Serve behind HTTPS and add it before real use.
 - A price of 0 is allowed (free events).
 - Seed venues, shows, prices and the About / Contact / Refund text are placeholders.
-- **Windows-native and macOS builds are untested.** Use WSL2 on Windows. Native Windows would need the `pause()` and POSIX-signal code in `src/main.c` replaced; on macOS try `brew install libmicrohttpd sqlite openssl pkg-config` and pass the Homebrew include and library paths to `make`.
+- **Windows-native (without WSL) and macOS builds are untested.** Use `start.bat` (WSL) on Windows. Native Windows would need the `pause()` and POSIX-signal code in `src/main.c` replaced; on macOS try `brew install libmicrohttpd sqlite openssl pkg-config` and pass the Homebrew include and library paths to `make`.
