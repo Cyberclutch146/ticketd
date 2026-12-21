@@ -4,6 +4,9 @@
 
 #include <sqlite3.h>
 
+/* Current Kolkata time in the same text format as shows.starts_at. */
+#define SQL_NOW_IST "strftime('%Y-%m-%dT%H:%M','now','+330 minutes')"
+
 typedef enum {
     DB_OK = 0,
     DB_ERR,          /* internal / SQLite failure */
@@ -38,5 +41,13 @@ DbStatus db_book(sqlite3 *db, long long show_id, long long user_id, int quantity
 DbStatus db_cancel_booking(sqlite3 *db, long long booking_id, long long owner_user_id);
 DbStatus db_mark_paid(sqlite3 *db, long long booking_id);
 DbStatus db_mark_refunded(sqlite3 *db, long long booking_id);
+
+/* Parameterised query helpers. `types` has one char per ?N parameter:
+ *   'i' integer (pass long long), 'I' integer where <= 0 binds NULL, 's' text (NULL binds NULL).
+ * db_json returns malloc'd text of column 0 of the first row (NULL if none); caller frees.
+ * db_int returns column 0 as an integer, or -1 if no row. db_exec returns rows changed, or -1. */
+char *db_json(sqlite3 *db, const char *sql, const char *types, ...);
+long long db_int(sqlite3 *db, const char *sql, const char *types, ...);
+int db_exec(sqlite3 *db, const char *sql, const char *types, ...);
 
 #endif

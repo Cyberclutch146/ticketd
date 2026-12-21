@@ -3,34 +3,21 @@
 
 #include "util.h"
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define NOW_IST "strftime('%Y-%m-%dT%H:%M','now','+330 minutes')"
+#define NOW_IST SQL_NOW_IST
 
 static int run(sqlite3 *db, const char *sql)
 {
     return sqlite3_exec(db, sql, NULL, NULL, NULL) == SQLITE_OK ? 0 : -1;
 }
 
-static char *read_file(const char *path)
-{
-    FILE *f = fopen(path, "rb");
-    if (!f) return NULL;
-    fseek(f, 0, SEEK_END);
-    long n = ftell(f);
-    rewind(f);
-    char *buf = n >= 0 ? malloc((size_t)n + 1) : NULL;
-    if (buf && fread(buf, 1, (size_t)n, f) == (size_t)n) buf[n] = '\0';
-    else { free(buf); buf = NULL; }
-    fclose(f);
-    return buf;
-}
-
 static int run_file(sqlite3 *db, const char *path)
 {
-    char *sql = read_file(path);
+    char *sql = read_file(path, NULL);
     if (!sql) { fprintf(stderr, "cannot read %s\n", path); return -1; }
     char *err = NULL;
     int rc = sqlite3_exec(db, sql, NULL, NULL, &err);
@@ -244,4 +231,76 @@ DbStatus db_mark_refunded(sqlite3 *db, long long booking_id)
         update_one(db, "UPDATE bookings SET id = id WHERE id = ?", booking_id, 0) == 0)
         return DB_NOT_FOUND;
     return st;
+}
+
+/* ---- generic parameterised helpers (used by the HTTP handlers) ---------- */
+
+/* types: one char per ?N parameter. 'i' integer (long long), 'I' integer where <= 0 means
+ * NULL, 's' text (const char *, NULL means NULL). */
+static int bind_va(sqlite3_stmt *s, const char *types, va_list ap)
+{
+    for (int i = 0; types[i]; i++) {
+        switch (types[i]) {
+        case 'i': sqlite3_bind_int64(s, i + 1, va_arg(ap, long long)); break;
+        case 'I': {
+            long long v = va_arg(ap, long long);
+            if (v > 0) sqlite3_bind_int64(s, i + 1, v); else sqlite3_bind_null(s, i + 1);
+            break;
+        }
+        case 's': {
+            const char *t = va_arg(ap, const char *);
+            if (t) sqlite3_bind_text(s, i + 1, t, -1, SQLITE_TRANSIENT);
+            else sqlite3_bind_null(s, i + 1);
+            break;
+        }
+        default: return -1;
+        }
+    }
+    return 0;
+}
+
+char *db_json(sqlite3 *db, const char *sql, const char *types, ...)
+{
+    sqlite3_stmt *s;
+    char *out = NULL;
+    if (sqlite3_prepare_v2(db, sql, -1, &s, NULL) != SQLITE_OK) {
+        fprintf(stderr, "sql error: %s\n", sqlite3_errmsg(db));
+        return NULL;
+    }
+    va_list ap;
+    va_start(ap, types);
+    int bad = bind_va(s, types, ap);
+    va_end(ap);
+    if (!bad && sqlite3_step(s) == SQLITE_ROW && sqlite3_column_type(s, 0) != SQLITE_NULL)
+        out = strdup((const char *)sqlite3_column_text(s, 0));
+    sqlite3_finalize(s);
+    return out;
+}
+
+long long db_int(sqlite3 *db, const char *sql, const char *types, ...)
+{
+    sqlite3_stmt *s;
+    long long v = -1;
+    if (sqlite3_prepare_v2(db, sql, -1, &s, NULL) != SQLITE_OK) return -1;
+    va_list ap;
+    va_start(ap, types);
+    int bad = bind_va(s, types, ap);
+    va_end(ap);
+    if (!bad && sqlite3_step(s) == SQLITE_ROW && sqlite3_column_type(s, 0) != SQLITE_NULL)
+        v = sqlite3_column_int64(s, 0);
+    sqlite3_finalize(s);
+    return v;
+}
+
+int db_exec(sqlite3 *db, const char *sql, const char *types, ...)
+{
+    sqlite3_stmt *s;
+    if (sqlite3_prepare_v2(db, sql, -1, &s, NULL) != SQLITE_OK) return -1;
+    va_list ap;
+    va_start(ap, types);
+    int bad = bind_va(s, types, ap);
+    va_end(ap);
+    int rc = bad ? -1 : sqlite3_step(s);
+    sqlite3_finalize(s);
+    return rc == SQLITE_DONE ? sqlite3_changes(db) : -1;
 }

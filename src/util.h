@@ -22,4 +22,7 @@ int random_password(char *out, size_t len);
 int password_hash(const char *password, char *out, size_t outsz);
 int password_verify(const char *password, const char *stored);
 
+/* Reads a whole file into a NUL-terminated malloc'd buffer (NULL on failure). len may be NULL. */
+char *read_file(const char *path, size_t *len);
+
 #endif

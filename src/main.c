@@ -1,12 +1,20 @@
 /* main.c - entry point: database setup, admin creation, (later) the HTTP server. */
 #include "db.h"
+#include "handlers.h"
+#include "auth.h"
+#include "http.h"
 #include "util.h"
 
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h> /* pause() */
 
 #define DB_PATH "ticketd.db"
+
+static volatile sig_atomic_t stop;
+static void on_signal(int sig) { (void)sig; stop = 1; }
 
 static int create_admin(sqlite3 *db, const char *name, const char *phone)
 {
@@ -27,7 +35,8 @@ static int create_admin(sqlite3 *db, const char *name, const char *phone)
 
 int main(int argc, char **argv)
 {
-    sqlite3 *db = db_open(DB_PATH, "sql/schema.sql");
+    const char *db_path = getenv("TICKETD_DB"); /* override, used by tests */
+    sqlite3 *db = db_open(db_path ? db_path : DB_PATH, "sql/schema.sql");
     if (!db) return 1;
 
     if (argc >= 2 && strcmp(argv[1], "--create-admin") == 0) {
@@ -45,7 +54,19 @@ int main(int argc, char **argv)
         if (create_admin(db, "Sample Admin", "9000000000")) return 1;
     }
 
-    /* HTTP server is added in step 2. */
+    const char *port_env = getenv("PORT");
+    unsigned port = port_env ? (unsigned)atoi(port_env) : 8080;
+    api_init(db);
+    struct MHD_Daemon *server = http_start(port);
+    if (!server) { fprintf(stderr, "could not listen on port %u\n", port); return 1; }
+    printf("ticketd listening on http://localhost:%u  (mock OTP is %s; Ctrl+C to stop)\n", port, MOCK_OTP);
+    fflush(stdout);
+
+    signal(SIGINT, on_signal);
+    signal(SIGTERM, on_signal);
+    while (!stop) pause();
+
+    http_stop(server);
     sqlite3_close(db);
     return 0;
 }

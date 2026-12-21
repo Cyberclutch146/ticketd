@@ -1,9 +1,9 @@
 CC      ?= cc
 CFLAGS  ?= -O2
 CFLAGS  += -std=c11 -Wall -Wextra -D_POSIX_C_SOURCE=200809L
-LDLIBS   = -lsqlite3 -lcrypto
+LDLIBS   = -lmicrohttpd -lsqlite3 -lcrypto
 
-SRC = src/main.c src/db.c src/util.c
+SRC = src/main.c src/http.c src/handlers.c src/auth.c src/json.c src/db.c src/util.c
 LIB = src/db.c src/util.c
 
 all: ticketd
@@ -17,10 +17,13 @@ test_db: tests/test_db.c $(LIB) $(wildcard src/*.h)
 test: test_db
 	./test_db
 
+apitest: ticketd
+	bash tests/api_test.sh
+
 run: ticketd
 	./ticketd
 
 clean:
 	rm -f ticketd test_db ticketd.db
 
-.PHONY: all test run clean
+.PHONY: all test apitest run clean
