@@ -34,7 +34,7 @@ Admin account ready.
   password: <random, shown only this once>
 ```
 
-Lost it? Reset it any time (the server must not need to be stopped):
+Lost it? Reset it (stop the server first, to be safe):
 
 ```bash
 ./ticketd --create-admin "Your Name" 9XXXXXXXXX
