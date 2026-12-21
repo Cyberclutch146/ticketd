@@ -20,7 +20,8 @@ const Admin = (() => {
     const form = el('form', {},
       el('label', {}, 'Admin phone', phone), el('label', {}, 'Password', password),
       el('div', { class: 'row' }, el('label', {}, 'OTP', otp), send), submit);
-    root.append(el('div', { class: 'panel' }, el('h2', { text: 'Admin login' }), form, errors));
+    root.append(el('div', { class: 'panel' }, el('h2', { text: 'Admin login' }), form,
+      el('p', { class: 'hint', text: 'Demo login: phone 9000000000, password demo1234, OTP 123456.' }), errors));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       clear(errors);

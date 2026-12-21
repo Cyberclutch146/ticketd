@@ -15,18 +15,17 @@ Nothing needs to be installed.
 3. A black window opens and your browser opens the site. If the browser does not open,
    type  http://localhost:8080  in the address bar.
 
-4. THE FIRST TIME ONLY, the black window shows an ADMIN PASSWORD. Write it down.
-   It is shown once. Admin page:  http://localhost:8080/admin/
-   Admin phone: 9000000000    OTP (always): 123456
+4. Admin page:  http://localhost:8080/admin/
+   Demo login:  phone 9000000000    password demo1234    OTP 123456
 
 5. To stop the site, close the black window. To start it again, double-click
    Start Ticket Site again. Your shows and bookings are kept in the file ticketd.db
    in this folder. Do not delete it unless you want to start from scratch.
 
-Lost the admin password?  Close the black window, then double-click "Reset Admin Password".
+Password demo1234 refused (older ticketd.db)?  Close the black window, then double-click "Reset Admin Password".
 
 A full step-by-step manual for beginners (customers, admin, show days, problems)
 is in the file  USER GUIDE.txt  in this folder.
 
-This is a demo: payments are pretend, the OTP is always 123456, and the shows are samples.
+This is a demo: payments are pretend, the OTP is always 123456, the admin password is always demo1234, and the shows are samples.
 Only this laptop can open the site (localhost).

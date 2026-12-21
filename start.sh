@@ -30,7 +30,7 @@ fi
 echo
 echo "Starting the site at  http://localhost:$PORT"
 echo "Admin page:           http://localhost:$PORT/admin/"
-echo "First time only: the ADMIN PASSWORD is printed below. Copy it now, it is shown once."
+echo "Demo admin login:     phone 9000000000, password demo1234, OTP 123456"
 echo "Press Ctrl+C in this window to stop."
 echo
 

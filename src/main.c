@@ -24,24 +24,23 @@ static void on_signal(int sig) { (void)sig; stop = 1; }
 
 static int create_admin(sqlite3 *db, const char *name, const char *phone)
 {
-    char password[17];
     if (!valid_len(name, 1, 100) || !valid_phone(phone)) {
         fprintf(stderr, "admin name must be 1-100 chars and phone a 10-digit Indian mobile\n");
         return 1;
     }
-    if (random_password(password, 16) || db_set_admin(db, name, phone, password)) {
+    if (db_set_admin(db, name, phone, DEMO_ADMIN_PASSWORD)) {
         fprintf(stderr, "could not create admin (is the phone already used by a customer?)\n");
         return 1;
     }
     printf("Admin account ready.\n  phone:    %s\n  password: %s\n"
-           "  (login also asks for the mock OTP; this password is shown only once)\n",
-           phone, password);
+           "  OTP:      %s\n  (demo login: these values are fixed)\n",
+           phone, DEMO_ADMIN_PASSWORD, MOCK_OTP);
     return 0;
 }
 
 int main(int argc, char **argv)
 {
-    setvbuf(stdout, NULL, _IOLBF, 0); /* the admin password must show at once, even when output is piped */
+    setvbuf(stdout, NULL, _IOLBF, 0); /* startup messages must show at once, even when output is piped */
     const char *db_path = getenv("TICKETD_DB"); /* override, used by tests */
     sqlite3 *db = db_open(db_path ? db_path : DB_PATH, "sql/schema.sql");
     if (!db) return 1;
@@ -58,7 +57,7 @@ int main(int argc, char **argv)
         printf("Loaded SAMPLE data (venues and shows are placeholders).\n");
     if (!db_has_admin(db)) {
         printf("First run: no admin yet, creating one.\n");
-        if (create_admin(db, "Sample Admin", "9000000000")) return 1;
+        if (create_admin(db, "Sample Admin", DEMO_ADMIN_PHONE)) return 1;
     }
 
     const char *port_env = getenv("PORT");

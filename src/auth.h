@@ -5,6 +5,8 @@
 #include <sqlite3.h>
 
 #define MOCK_OTP "123456" /* mock: every OTP is this code, printed to the console on request */
+#define DEMO_ADMIN_PHONE "9000000000"
+#define DEMO_ADMIN_PASSWORD "demo1234" /* demo: fixed and public, never use on a reachable server */
 #define SESSION_COOKIE "session"
 #define SESSION_DAYS 7
 

@@ -10,7 +10,7 @@ TICKETD_DB=$DB PORT=$PORT ./ticketd >"$LOG" 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s "$B/api/shows" >/dev/null && break; sleep 0.1; done
-ADMIN_PW=$(grep -o 'password: .*' "$LOG" | cut -d' ' -f2)
+ADMIN_PW=demo1234 # DEMO_ADMIN_PASSWORD in src/auth.h
 
 pass=0; fail=0; BODY=""
 ok()  { pass=$((pass+1)); }

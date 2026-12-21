@@ -15,8 +15,6 @@ int valid_len(const char *s, size_t min, size_t max);
 int random_hex(char *out, size_t nbytes);
 /* Booking reference like "TK-7F3KQ9XA". out must hold 12 bytes. */
 int random_reference(char *out);
-/* Random alphanumeric password of the given length (out holds len+1). */
-int random_password(char *out, size_t len);
 
 /* PBKDF2-HMAC-SHA256. Stored format: pbkdf2$iterations$salthex$hashhex. */
 int password_hash(const char *password, char *out, size_t outsz);
