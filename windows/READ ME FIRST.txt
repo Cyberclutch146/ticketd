@@ -1,0 +1,29 @@
+KOLKATA THEATRE TICKETS - how to start (Windows 10 or 11)
+==========================================================
+
+Nothing needs to be installed.
+
+1. Right-click the zip file you downloaded and choose "Extract All". Pick any folder
+   (for example Documents). Do not run the files from inside the zip.
+
+2. Open the extracted folder and double-click:   Start Ticket Site
+
+   - Windows may say "Windows protected your PC". Click "More info", then "Run anyway".
+     (This appears because the program is not from a big company. It is safe.)
+   - If Windows asks about the firewall, click Cancel. The site works without it.
+
+3. A black window opens and your browser opens the site. If the browser does not open,
+   type  http://localhost:8080  in the address bar.
+
+4. THE FIRST TIME ONLY, the black window shows an ADMIN PASSWORD. Write it down.
+   It is shown once. Admin page:  http://localhost:8080/admin/
+   Admin phone: 9000000000    OTP (always): 123456
+
+5. To stop the site, close the black window. To start it again, double-click
+   Start Ticket Site again. Your shows and bookings are kept in the file ticketd.db
+   in this folder. Do not delete it unless you want to start from scratch.
+
+Lost the admin password?  Close the black window, then double-click "Reset Admin Password".
+
+This is a demo: payments are pretend, the OTP is always 123456, and the shows are samples.
+Only this laptop can open the site (localhost).

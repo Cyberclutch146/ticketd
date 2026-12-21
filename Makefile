@@ -26,4 +26,8 @@ run: ticketd
 clean:
 	rm -f ticketd test_db ticketd.db
 
-.PHONY: all test apitest run clean
+.PHONY: all test apitest run clean windows
+
+# Self-contained Windows package (ticketd.exe + site files) built from Linux / WSL: dist/ticketd-windows.zip
+windows:
+	bash scripts/build-windows.sh

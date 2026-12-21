@@ -1,9 +1,14 @@
 /* util.c - validation, randomness and password hashing helpers. */
 #include "util.h"
 
+#ifdef _WIN32 /* Windows build: the OS crypto API (CNG), so no OpenSSL DLLs are needed */
+#include <windows.h>
+#include <bcrypt.h>
+#else
 #include <openssl/crypto.h>
 #include <openssl/evp.h>
 #include <openssl/rand.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -68,10 +73,39 @@ static int from_hex(const char *in, unsigned char *out, size_t n)
     return 0;
 }
 
+/* Platform crypto: secure random bytes, PBKDF2-HMAC-SHA256, constant-time compare. Same hash format on both. */
+#ifdef _WIN32
+static int rand_bytes(unsigned char *b, size_t n)
+{
+    return BCryptGenRandom(NULL, b, (ULONG)n, BCRYPT_USE_SYSTEM_PREFERRED_RNG) == 0;
+}
+static int pbkdf2_sha256(const char *pw, const unsigned char *salt, size_t saltlen, int iterations, unsigned char *key, size_t keylen)
+{
+    BCRYPT_ALG_HANDLE h;
+    if (BCryptOpenAlgorithmProvider(&h, BCRYPT_SHA256_ALGORITHM, NULL, BCRYPT_ALG_HANDLE_HMAC_FLAG) != 0) return 0;
+    NTSTATUS st = BCryptDeriveKeyPBKDF2(h, (PUCHAR)pw, (ULONG)strlen(pw), (PUCHAR)salt, (ULONG)saltlen, (ULONGLONG)iterations, key, (ULONG)keylen, 0);
+    BCryptCloseAlgorithmProvider(h, 0);
+    return st == 0;
+}
+static int ct_equal(const unsigned char *a, const unsigned char *b, size_t n)
+{
+    unsigned char d = 0;
+    for (size_t i = 0; i < n; i++) d |= a[i] ^ b[i];
+    return d == 0;
+}
+#else
+static int rand_bytes(unsigned char *b, size_t n) { return RAND_bytes(b, (int)n) == 1; }
+static int pbkdf2_sha256(const char *pw, const unsigned char *salt, size_t saltlen, int iterations, unsigned char *key, size_t keylen)
+{
+    return PKCS5_PBKDF2_HMAC(pw, (int)strlen(pw), salt, (int)saltlen, iterations, EVP_sha256(), (int)keylen, key) == 1;
+}
+static int ct_equal(const unsigned char *a, const unsigned char *b, size_t n) { return CRYPTO_memcmp(a, b, n) == 0; }
+#endif
+
 int random_hex(char *out, size_t nbytes)
 {
     unsigned char buf[64];
-    if (nbytes > sizeof buf || RAND_bytes(buf, (int)nbytes) != 1) return -1;
+    if (nbytes > sizeof buf || !rand_bytes(buf, nbytes)) return -1;
     to_hex(buf, nbytes, out);
     return 0;
 }
@@ -81,7 +115,7 @@ static int random_from(const char *alphabet, char *out, size_t len)
 {
     size_t a = strlen(alphabet);
     unsigned char buf[64];
-    if (len > sizeof buf || RAND_bytes(buf, (int)len) != 1) return -1;
+    if (len > sizeof buf || !rand_bytes(buf, len)) return -1;
     /* modulo bias is negligible for a 32/56 symbol alphabet and 8-bit input */
     for (size_t i = 0; i < len; i++) out[i] = alphabet[buf[i] % a];
     out[len] = '\0';
@@ -102,15 +136,14 @@ int random_password(char *out, size_t len)
 static int derive(const char *password, const unsigned char *salt, int iterations,
                   unsigned char *key)
 {
-    return PKCS5_PBKDF2_HMAC(password, (int)strlen(password), salt, SALT_BYTES, iterations,
-                             EVP_sha256(), HASH_BYTES, key) == 1 ? 0 : -1;
+    return pbkdf2_sha256(password, salt, SALT_BYTES, iterations, key, HASH_BYTES) ? 0 : -1;
 }
 
 int password_hash(const char *password, char *out, size_t outsz)
 {
     unsigned char salt[SALT_BYTES], key[HASH_BYTES];
     char salt_hex[2 * SALT_BYTES + 1], key_hex[2 * HASH_BYTES + 1];
-    if (RAND_bytes(salt, SALT_BYTES) != 1) return -1;
+    if (!rand_bytes(salt, SALT_BYTES)) return -1;
     if (derive(password, salt, PBKDF2_ITERATIONS, key) != 0) return -1;
     to_hex(salt, SALT_BYTES, salt_hex);
     to_hex(key, HASH_BYTES, key_hex);
@@ -130,7 +163,7 @@ int password_verify(const char *password, const char *stored)
     if (strlen(salt_hex) != 2 * SALT_BYTES || strlen(key_hex) != 2 * HASH_BYTES) return 0;
     if (from_hex(salt_hex, salt, SALT_BYTES) || from_hex(key_hex, expected, HASH_BYTES)) return 0;
     if (derive(password, salt, iterations, key) != 0) return 0;
-    return CRYPTO_memcmp(key, expected, HASH_BYTES) == 0;
+    return ct_equal(key, expected, HASH_BYTES);
 }
 
 char *read_file(const char *path, size_t *len)

@@ -10,28 +10,22 @@ Ticket booking for a small Kolkata theatre group. One C program serves both the 
 
 ## 1. Get it running
 
-You need a computer with Windows 10/11, or Linux. The program runs the website on **your own computer**; nobody else can see it unless you set that up.
+The site runs on **your own computer**; nobody else can see it unless you set that up. Pick your system.
 
-### On Windows
+### Windows 10 / 11 (nothing to install)
 
-**One-time setup (about 10 minutes, needs internet):**
+1. Download **`ticketd-windows.zip`** from the project's [Releases page](https://github.com/Cyberclutch146/ticketd/releases/latest).
+2. Right-click the zip and choose **Extract All**. Pick any folder, for example Documents. (Do not run the files from inside the zip.)
+3. Open the extracted folder and double-click **Start Ticket Site**.
+   - If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway**. It appears because the program is not from a big company.
+   - If Windows asks about the firewall, click **Cancel**. The site works without it.
+4. A black window opens and your browser opens the site. If the browser does not open, type `http://localhost:8080` into its address bar.
+5. **Write down the admin password** shown in the black window. It appears only the first time (see below).
+6. To stop the site, close the black window. To start it again, double-click **Start Ticket Site** again. Your shows and bookings are saved in `ticketd.db` in the same folder.
 
-1. Click the Start menu, type **PowerShell**, right-click it and choose **Run as administrator**.
-2. Type this and press Enter:
-   ```
-   wsl --install -d Ubuntu
-   ```
-3. Restart the computer when it asks. After the restart a window called **Ubuntu** opens by itself and asks you to choose a username and password. Pick anything simple and **remember the password**: you will need it once in step 3 below. (Nothing shows on screen while you type a password. That is normal.)
+The same instructions are in `READ ME FIRST.txt` inside the zip. It is a single 2 MB program with no other software needed.
 
-**Every time you want to use the site:**
-
-1. Open the `ticketd` folder and **double-click `start.bat`**.
-2. A black window opens. The first time it installs a few things (it asks for the Ubuntu password from the setup above), builds the program, and starts it. This takes a minute or two.
-3. Your browser opens the site. If it does not, open **http://localhost:8080** yourself.
-4. **Copy the admin password** shown in the black window (see below). It is shown only once.
-5. To stop the site, close the black window (or press `Ctrl+C` in it).
-
-### On Linux
+### Linux
 
 ```bash
 cd ticketd
@@ -50,19 +44,19 @@ Admin account ready.
   password: <random, shown only this once>
 ```
 
-Write it down. Later runs do not show it again. If you lose it, see [Troubleshooting](#8-troubleshooting).
+Write it down. Later runs do not show it again. If you lose it, double-click **Reset Admin Password** (Windows zip) or see [Troubleshooting](#8-troubleshooting).
 
-### Doing it by hand (optional)
+### For developers
 
-If you prefer typing commands, in a Linux or WSL terminal inside the `ticketd` folder:
-
-```bash
-sudo apt install build-essential libmicrohttpd-dev libsqlite3-dev libssl-dev
-make          # builds the program
-make run      # starts the site on http://localhost:8080
-```
-
-Always run from inside the project folder: the program looks for its `sql/` and `web/` folders there.
+- **Build the Windows zip yourself** (from Linux or WSL, needs `sudo apt install mingw-w64 zip curl`): `make windows` produces `dist/ticketd-windows.zip`. It downloads and statically links libmicrohttpd and SQLite, and uses the Windows built-in crypto, so the result needs no DLLs.
+- **Run it on Windows through WSL instead:** double-click `start-wsl.bat` (it needs WSL with Ubuntu: run `wsl --install -d Ubuntu` in an administrator PowerShell, restart, then use the file).
+- **By hand (Linux or WSL):**
+  ```bash
+  sudo apt install build-essential libmicrohttpd-dev libsqlite3-dev libssl-dev
+  make          # builds the program
+  make run      # starts the site on http://localhost:8080
+  ```
+  Always run from inside the project folder: the program looks for its `sql/` and `web/` folders there.
 
 `Ctrl+C` stops it. Starting it again keeps all your data. To start completely fresh, stop the site and delete the file `ticketd.db`.
 
@@ -129,7 +123,7 @@ make test       # database logic: capacity, races (forked processes), pay / refu
 make apitest    # HTTP: starts a throwaway server and checks the API with curl (customers blocked from admin, limits, full flows)
 ```
 
-Both need Linux or WSL (they use `fork`, `/tmp`, `curl` and `bash`). `make test` currently runs 47 checks and `make apitest` runs 116; all should pass.
+Both need Linux or WSL (they use `fork`, `/tmp`, `curl` and `bash`). `make test` currently runs 49 checks and `make apitest` runs 116; all should pass.
 
 Tests are for developers; you do not need them to use the site. Other make targets: `make` (build), `make run`, `make clean`.
 
@@ -167,7 +161,9 @@ Tests are for developers; you do not need them to use the site. Other make targe
 ## 7. Project layout
 
 ```
-start.bat           double-click launcher for Windows (uses WSL)
+windows/            files that go into the Windows zip (Start Ticket Site.bat, Reset Admin Password.bat, READ ME FIRST.txt)
+scripts/            build-windows.sh builds the Windows zip
+start-wsl.bat       developer launcher for Windows through WSL
 start.sh            one-step launcher for Linux / WSL
 Makefile            build, run, test targets
 sql/                schema.sql, seed.sql (sample data)
@@ -187,11 +183,12 @@ web/                static site served by the program
 
 | Problem | Fix |
 |---|---|
-| `start.bat` says WSL is not installed | Do the one-time Windows setup in section 1, then double-click again. |
-| The black window says the build failed | Close it and run `start.bat` again. If it keeps failing, copy the last lines of the window and ask for help. |
+| Windows: "Windows protected your PC" | Click **More info**, then **Run anyway**. |
+| Windows: the black window closes at once | You ran it from inside the zip. Extract all files first, then run it from the extracted folder. |
+| Linux: the build failed | Run `./start.sh` again. If it keeps failing, copy the last lines of the window and ask for help. |
 | `make` says a header is missing | Run `./start.sh` once, or install the packages listed under "Doing it by hand". |
-| Page loads but is unstyled or blank | The site was started from the wrong folder. Use `start.bat` / `start.sh`, which always start in the right one. |
-| "Port 8080 is already in use" | The site is probably already running in another black window. Close that one, or start on another port: `PORT=9000 ./start.sh` and open http://localhost:9000. |
+| Page loads but is unstyled or blank | The site was started from the wrong folder. Use the Start file or `start.sh`, which always start in the right one. |
+| "Port 8080 is already in use" / "could not listen" | The site is probably already running in another black window. Close that one first. (Linux: `PORT=9000 ./start.sh`, then open http://localhost:9000.) |
 | Forgot the admin password | Stop the site, open an Ubuntu window (Start menu, type Ubuntu), go to the folder (`cd /mnt/c/Users/YOURNAME/Downloads/arkodsa/ticketd`, or wherever you put it), then run `./ticketd --create-admin "Your Name" 9XXXXXXXXX`. It prints a new password. |
 | Admin login locked | Wait 5 minutes. |
 | Want to reset all data | Stop the server, delete `ticketd.db`, start again (you get a new admin password). |
@@ -210,4 +207,5 @@ Deliberate shortcuts for a college project:
 - No `Secure` cookie flag (plain HTTP on localhost). Serve behind HTTPS and add it before real use.
 - A price of 0 is allowed (free events).
 - Seed venues, shows, prices and the About / Contact / Refund text are placeholders.
-- **Windows-native (without WSL) and macOS builds are untested.** Use `start.bat` (WSL) on Windows. Native Windows would need the `pause()` and POSIX-signal code in `src/main.c` replaced; on macOS try `brew install libmicrohttpd sqlite openssl pkg-config` and pass the Homebrew include and library paths to `make`.
+- **Windows** runs natively from the zip (tested on Windows 11 by running the browser flow against `ticketd.exe`). The test suites still need Linux or WSL. **macOS is untested**; try `brew install libmicrohttpd sqlite openssl pkg-config` and pass the Homebrew include and library paths to `make`.
+- The Windows zip is not code-signed, so Windows shows a "protected your PC" warning once.

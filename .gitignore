@@ -1,3 +1,5 @@
 ticketd
 test_db
 *.db
+dist/
+build-win/

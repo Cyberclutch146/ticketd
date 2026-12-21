@@ -9,7 +9,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h> /* pause() */
+#ifdef _WIN32
+#include <windows.h>
+#define WAIT_FOR_SIGNAL() Sleep(200)
+#else
+#include <unistd.h>
+#define WAIT_FOR_SIGNAL() pause()
+#endif
 
 #define DB_PATH "ticketd.db"
 
@@ -35,6 +41,7 @@ static int create_admin(sqlite3 *db, const char *name, const char *phone)
 
 int main(int argc, char **argv)
 {
+    setvbuf(stdout, NULL, _IOLBF, 0); /* the admin password must show at once, even when output is piped */
     const char *db_path = getenv("TICKETD_DB"); /* override, used by tests */
     sqlite3 *db = db_open(db_path ? db_path : DB_PATH, "sql/schema.sql");
     if (!db) return 1;
@@ -64,7 +71,7 @@ int main(int argc, char **argv)
 
     signal(SIGINT, on_signal);
     signal(SIGTERM, on_signal);
-    while (!stop) pause();
+    while (!stop) WAIT_FOR_SIGNAL();
 
     http_stop(server);
     sqlite3_close(db);
