@@ -58,6 +58,14 @@ int main(int argc, char **argv)
     if (!db_has_admin(db)) {
         printf("First run: no admin yet, creating one.\n");
         if (create_admin(db, "Sample Admin", DEMO_ADMIN_PHONE)) return 1;
+    } else {
+        /* a database from an older version still holds a random password */
+        char hash[160];
+        if (password_hash(DEMO_ADMIN_PASSWORD, hash, sizeof hash) ||
+            db_exec(db, "UPDATE users SET password_hash = ?1 WHERE role = 'admin'", "s", hash) != 1) {
+            fprintf(stderr, "could not set the demo admin password\n");
+            return 1;
+        }
     }
 
     const char *port_env = getenv("PORT");

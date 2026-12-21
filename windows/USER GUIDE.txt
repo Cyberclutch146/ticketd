@@ -66,7 +66,7 @@ THE ADMIN PASSWORD:
             OTP:      123456
 
   These are demo values and are always the same.
-  (If the password is refused, see Part 8.)
+  (If the login is refused, see Part 8.)
 
 Stopping:
 
@@ -236,8 +236,8 @@ PART 8 - WHEN SOMETHING GOES WRONG
 "The black window closes immediately"
    You started it from inside the zip. Extract all files first (Part 1).
 
-"The admin password demo1234 is refused"
-   Your ticketd.db was made by an older version.
+"The admin login is refused"
+   The admin phone number may have been changed.
    Close the black window. In the ticket folder double-click
    "Reset Admin Password". Type any name, then 9000000000 as the number. It sets
    the password to demo1234. Then start the site normally.

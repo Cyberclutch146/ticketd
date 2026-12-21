@@ -45,7 +45,7 @@ Admin account ready.
   OTP:      123456
 ```
 
-These values are fixed and public, so do not put the site on a network with real data. A `ticketd.db` made by an older version keeps its old random password until you double-click **Reset Admin Password** (Windows zip) or follow [Troubleshooting](#8-troubleshooting).
+These values are fixed and public, so do not put the site on a network with real data. Each start sets this password, including on a `ticketd.db` made by an older version.
 
 ### For developers
 
@@ -114,7 +114,7 @@ Note: cancelling a *show* does not cancel its bookings. Cancel or refund those f
 | `PORT` | `8080` | e.g. `PORT=9000 ./ticketd` |
 | `TICKETD_DB` | `ticketd.db` | Path to the SQLite file. |
 | Mock OTP | `123456` | Set in `src/auth.h`. Used for customers and admin. |
-| Demo admin password | `demo1234` | Set in `src/auth.h`. Applied when the admin account is created or reset. |
+| Demo admin password | `demo1234` | Set in `src/auth.h`. Set on every start. |
 
 ---
 
@@ -193,7 +193,7 @@ web/                static site served by the program
 | `make` says a header is missing | Run `./start.sh` once, or install the packages listed under "Doing it by hand". |
 | Page loads but is unstyled or blank | The site was started from the wrong folder. Use the Start file or `start.sh`, which always start in the right one. |
 | "Port 8080 is already in use" / "could not listen" | The site is probably already running in another black window. Close that one first. (Linux: `PORT=9000 ./start.sh`, then open http://localhost:9000.) |
-| Admin password `demo1234` is refused | Your database is from an older version. Stop the site, open an Ubuntu window (Start menu, type Ubuntu), go to the folder (`cd /mnt/c/Users/YOURNAME/Downloads/arkodsa/ticketd`, or wherever you put it), then run `./ticketd --create-admin "Your Name" 9XXXXXXXXX`. It sets the password to `demo1234`. |
+| Admin login is refused | The admin phone was changed. Stop the site, open an Ubuntu window (Start menu, type Ubuntu), go to the folder (`cd /mnt/c/Users/YOURNAME/Downloads/arkodsa/ticketd`, or wherever you put it), then run `./ticketd --create-admin "Your Name" 9XXXXXXXXX`. It sets the password to `demo1234`. |
 | Admin login locked | Wait 5 minutes. |
 | Want to reset all data | Stop the server, delete `ticketd.db`, start again (the admin login is the demo one). |
 | Bengali titles look like a plain sans font | The 190 KB font is still loading. Reload once; it is cached afterwards. |

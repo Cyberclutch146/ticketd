@@ -22,7 +22,7 @@ Nothing needs to be installed.
    Start Ticket Site again. Your shows and bookings are kept in the file ticketd.db
    in this folder. Do not delete it unless you want to start from scratch.
 
-Password demo1234 refused (older ticketd.db)?  Close the black window, then double-click "Reset Admin Password".
+Login refused?  Close the black window, then double-click "Reset Admin Password".
 
 A full step-by-step manual for beginners (customers, admin, show days, problems)
 is in the file  USER GUIDE.txt  in this folder.
