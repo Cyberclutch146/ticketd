@@ -133,7 +133,7 @@ Tests are for developers; you do not need them to use the site. Other make targe
 
 ## 6. How it works
 
-**With diagrams:** see [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md): the no-overselling booking algorithm, a request's journey, booking states and logins, as flowcharts.
+**In plain language, with diagrams:** see [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md): booking, payments, refunds and logins. The technical details are below.
 
 **Stack:** C11, libmicrohttpd (HTTP), SQLite3 with its JSON functions (storage), OpenSSL libcrypto (password hashing and random bytes). The frontend is plain HTML, CSS and JavaScript with no framework and no build step.
 
