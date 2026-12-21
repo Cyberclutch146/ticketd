@@ -14,7 +14,7 @@ echo.
 echo The site will open in your browser at http://localhost:8080
 echo Admin page: http://localhost:8080/admin/
 echo.
-echo FIRST TIME ONLY: an ADMIN PASSWORD is printed below. Write it down now, it is shown once.
+echo Demo admin login: phone 9000000000, password demo1234, OTP 123456
 echo.
 echo If Windows asks about the firewall, click Cancel. The site works on this laptop without it.
 echo To stop the site, close this window.

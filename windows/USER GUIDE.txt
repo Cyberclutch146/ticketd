@@ -56,23 +56,23 @@ Starting:
 
           localhost:8080
 
-THE ADMIN PASSWORD (very important, first time only):
+THE ADMIN PASSWORD:
 
-  The very first time, the black window shows something like this:
+  The very first time, the black window shows this:
 
           Admin account ready.
             phone:    9000000000
-            password: kR7pQm2XvT9aBc4d
+            password: demo1234
+            OTP:      123456
 
-  That password is made up fresh for you and is shown ONLY ONCE.
-  Write it on paper or take a photo with your phone RIGHT NOW.
-  (If you lose it, see Part 8.)
+  These are demo values and are always the same.
+  (If the login is refused, see Part 8.)
 
 Stopping:
 
   When you are finished, close the black window (click the X in its corner).
   The site stops. Your shows and bookings are saved. Next time, start again with
-  step 3. You will NOT get a new password - the old one still works.
+  step 3. The admin login stays the same.
 
 
 PART 2 - WHAT A CUSTOMER SEES (try it yourself!)
@@ -115,7 +115,7 @@ PART 3 - BEING THE BOX OFFICE (admin)
 Go to:   localhost:8080/admin/
 
   1. In "Admin phone" type  9000000000
-  2. In "Password" type the admin password you wrote down.
+  2. In "Password" type  demo1234
   3. In "OTP" type  123456   (you do not need to press "Send OTP")
   4. Click the  "Log in"  button.
 
@@ -207,7 +207,7 @@ folder called:   ticketd.db
   * BACKUP: when the site is stopped, copy that one file to a USB stick or
     email it to yourself. To restore, put it back in the ticket folder.
   * START AGAIN FROM ZERO: close the site, delete ticketd.db, start the site.
-    You get the fake sample shows back and a NEW admin password.
+    You get the fake sample shows back and the demo admin login.
 
 
 PART 7 - THE FEW WORDS YOU MIGHT MEET
@@ -236,10 +236,11 @@ PART 8 - WHEN SOMETHING GOES WRONG
 "The black window closes immediately"
    You started it from inside the zip. Extract all files first (Part 1).
 
-"I forgot the admin password"
+"The admin login is refused"
+   The admin phone number may have been changed.
    Close the black window. In the ticket folder double-click
-   "Reset Admin Password". Type any name, then 9000000000 as the number. It prints
-   a new password. Write it down. Then start the site normally.
+   "Reset Admin Password". Type any name, then 9000000000 as the number. It sets
+   the password to demo1234. Then start the site normally.
 
 "The page looks broken or old"
    Press the keys  Ctrl + Shift + R  together to reload it fresh.
@@ -267,6 +268,6 @@ QUICK CHEAT SHEET
    Admin page:   localhost:8080/admin/
    Admin phone:  9000000000
    Code (OTP):   123456
-   Password:     the one you wrote down (shown once, the first time)
+   Password:     demo1234
    Stop:         close the black window
    Your data:    the file ticketd.db - back it up!

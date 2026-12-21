@@ -211,7 +211,7 @@ Each of these runs as one transaction, so a failure part-way leaves nothing half
 
 ## 7. Logging in
 
-There are no passwords for customers: a mobile number plus a one-time code (OTP). In this demo the OTP is always `123456` and no SMS is sent. The admin needs a password **and** the OTP.
+There are no passwords for customers: a mobile number plus a one-time code (OTP). In this demo the OTP is always `123456` and no SMS is sent. The admin needs a password (a fixed demo value, `demo1234`) **and** the OTP.
 
 ```mermaid
 flowchart TD
@@ -234,7 +234,7 @@ flowchart TD
     end
 ```
 
-Passwords are never stored. Only a salted PBKDF2-HMAC-SHA256 hash is kept, in the form `pbkdf2$rounds$salt$hash`. The same hash works on Linux (OpenSSL) and Windows (the built-in Windows crypto), so a database can move between the two.
+The database never stores the password itself. Only a salted PBKDF2-HMAC-SHA256 hash is kept, in the form `pbkdf2$rounds$salt$hash`. The same hash works on Linux (OpenSSL) and Windows (the built-in Windows crypto), so a database can move between the two.
 
 ---
 

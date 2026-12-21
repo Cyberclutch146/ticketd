@@ -2,7 +2,7 @@
 
 Ticket booking for a small Kolkata theatre group. One C program serves both the JSON API and the web pages on a single port, with SQLite storage.
 
-> College micro project. **Payments are mocked, the OTP is mocked (always `123456`), and all seed data is sample data.**
+> College micro project. **Payments are mocked, the OTP is mocked (always `123456`), the admin password is a fixed demo value (`demo1234`), and all seed data is sample data.**
 
 **Contents:** [Get it running](#1-get-it-running) · [Using the site](#2-using-the-site-customers) · [Running the box office](#3-running-the-box-office-admin) · [Configuration](#4-configuration) · [Tests](#5-tests) · [How it works](#6-how-it-works) · [Project layout](#7-project-layout) · [Troubleshooting](#8-troubleshooting) · [Known limits](#9-known-limits)
 
@@ -20,7 +20,7 @@ The site runs on **your own computer**; nobody else can see it unless you set th
    - If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway**. It appears because the program is not from a big company.
    - If Windows asks about the firewall, click **Cancel**. The site works without it.
 4. A black window opens and your browser opens the site. If the browser does not open, type `http://localhost:8080` into its address bar.
-5. **Write down the admin password** shown in the black window. It appears only the first time (see below).
+5. To open the admin pages, use the demo login [below](#the-admin-password).
 6. To stop the site, close the black window. To start it again, double-click **Start Ticket Site** again. Your shows and bookings are saved in `ticketd.db` in the same folder.
 
 The same instructions are in `READ ME FIRST.txt` inside the zip, and **`USER GUIDE.txt`** is a complete step-by-step manual written for someone who has never used anything technical (booking, running the box office, adding shows, show-day routine, backups, fixing problems). [Read it here](windows/USER%20GUIDE.txt). It is a single 2 MB program with no other software needed.
@@ -36,15 +36,16 @@ It installs what is missing (it asks for your password), builds, starts the site
 
 ### The admin password
 
-The first time the site starts, it creates its database (`ticketd.db`) with sample shows and an admin account, and prints this in the black window:
+The first time the site starts, it creates its database (`ticketd.db`) with sample shows and an admin account, and prints the demo login in the black window:
 
 ```
 Admin account ready.
   phone:    9000000000
-  password: <random, shown only this once>
+  password: demo1234
+  OTP:      123456
 ```
 
-Write it down. Later runs do not show it again. If you lose it, double-click **Reset Admin Password** (Windows zip) or see [Troubleshooting](#8-troubleshooting).
+These values are fixed and public, so do not put the site on a network with real data. Each start sets this password, including on a `ticketd.db` made by an older version.
 
 ### For developers
 
@@ -113,6 +114,7 @@ Note: cancelling a *show* does not cancel its bookings. Cancel or refund those f
 | `PORT` | `8080` | e.g. `PORT=9000 ./ticketd` |
 | `TICKETD_DB` | `ticketd.db` | Path to the SQLite file. |
 | Mock OTP | `123456` | Set in `src/auth.h`. Used for customers and admin. |
+| Demo admin password | `demo1234` | Set in `src/auth.h`. Set on every start. |
 
 ---
 
@@ -191,9 +193,9 @@ web/                static site served by the program
 | `make` says a header is missing | Run `./start.sh` once, or install the packages listed under "Doing it by hand". |
 | Page loads but is unstyled or blank | The site was started from the wrong folder. Use the Start file or `start.sh`, which always start in the right one. |
 | "Port 8080 is already in use" / "could not listen" | The site is probably already running in another black window. Close that one first. (Linux: `PORT=9000 ./start.sh`, then open http://localhost:9000.) |
-| Forgot the admin password | Stop the site, open an Ubuntu window (Start menu, type Ubuntu), go to the folder (`cd /mnt/c/Users/YOURNAME/Downloads/arkodsa/ticketd`, or wherever you put it), then run `./ticketd --create-admin "Your Name" 9XXXXXXXXX`. It prints a new password. |
+| Admin login is refused | The admin phone was changed. Stop the site, open an Ubuntu window (Start menu, type Ubuntu), go to the folder (`cd /mnt/c/Users/YOURNAME/Downloads/arkodsa/ticketd`, or wherever you put it), then run `./ticketd --create-admin "Your Name" 9XXXXXXXXX`. It sets the password to `demo1234`. |
 | Admin login locked | Wait 5 minutes. |
-| Want to reset all data | Stop the server, delete `ticketd.db`, start again (you get a new admin password). |
+| Want to reset all data | Stop the server, delete `ticketd.db`, start again (the admin login is the demo one). |
 | Bengali titles look like a plain sans font | The 190 KB font is still loading. Reload once; it is cached afterwards. |
 | Browser shows old styles | Hard-reload (Ctrl+Shift+R). |
 
@@ -203,6 +205,7 @@ web/                static site served by the program
 
 Deliberate shortcuts for a college project:
 
+- The admin password is a fixed, public demo value.
 - The OTP is a fixed code, with no OTP rate limit for customers.
 - Request bodies must be flat JSON objects, max 16 KB.
 - One server thread and one SQLite connection: fine for a small group, not for high traffic.

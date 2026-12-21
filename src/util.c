@@ -128,11 +128,6 @@ int random_reference(char *out)
     return random_from("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out + 3, 8);
 }
 
-int random_password(char *out, size_t len)
-{
-    return random_from("abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", out, len);
-}
-
 static int derive(const char *password, const unsigned char *salt, int iterations,
                   unsigned char *key)
 {
