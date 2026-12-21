@@ -38,6 +38,10 @@ const App = (() => {
     const [y, m, d] = s.slice(0, 10).split('-').map(Number);
     return `${DAYS[new Date(y, m - 1, d).getDay()]}, ${d} ${MONTHS[m - 1]} ${y}`;
   }
+  function dateParts(s) {
+    const [y, m, d] = s.slice(0, 10).split('-').map(Number);
+    return { day: String(d), mon: MONTHS[m - 1], wd: DAYS[new Date(y, m - 1, d).getDay()] };
+  }
   function fmtTime(s) {
     let [h, mi] = s.slice(11, 16).split(':').map(Number);
     const ap = h >= 12 ? 'PM' : 'AM';
@@ -135,5 +139,5 @@ const App = (() => {
     }
   }
 
-  return { api, el, clear, fmtDate, fmtTime, fmtPrice, titles, seatsText, safeUrl, message, me, initNav, loginPanel };
+  return { api, el, clear, dateParts, fmtDate, fmtTime, fmtPrice, titles, seatsText, safeUrl, message, me, initNav, loginPanel };
 })();

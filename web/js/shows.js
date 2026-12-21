@@ -12,7 +12,7 @@
   [['', 'All'], ['play', 'Plays'], ['event', 'Events']].forEach(([k, label]) =>
     tabs.append(el('a', { href: href(k, 1), text: label, 'aria-current': String(k === kind) })));
 
-  function card(s) {
+  function card(s, feature) {
     const detail = '/show.html?id=' + s.id;
     const actions = [];
     if (s.booking_mode === 'native' && s.seats_left > 0 && s.bookable) actions.push(el('a', { class: 'btn', href: detail, text: 'Book tickets' }));
@@ -24,22 +24,24 @@
     const link = el('a', { href: detail });
     while (head.firstChild) link.append(head.firstChild);
     head.append(link);
-    return el('article', { class: 'card ' + s.kind },
-      el('span', { class: 'kind', text: s.kind === 'play' ? 'PLAY' : 'EVENT' }),
-      head,
-      el('ul', { class: 'meta' },
-        el('li', {}, el('strong', { text: App.fmtDate(s.starts_at) }), ' · ' + App.fmtTime(s.starts_at)),
-        el('li', { text: s.venue }),
-        el('li', {}, el('strong', { text: App.fmtPrice(s.price_paise) }), ' · ', s.booking_mode === 'native' ? App.seatsText(s) : '')),
-      el('div', { class: 'spacer' }),
-      actions);
+    const d = App.dateParts(s.starts_at);
+    return el('article', { class: 'card ' + s.kind + (feature ? ' feature' : '') },
+      el('div', { class: 'stub', 'aria-hidden': 'true' }, el('b', { text: d.day }), el('span', { text: d.wd + ' ' + d.mon })),
+      el('div', { class: 'card-body' },
+        el('span', { class: 'kind', text: s.kind === 'play' ? 'Play' : 'Event' }),
+        head,
+        el('ul', { class: 'meta' },
+          el('li', {}, el('strong', { text: App.fmtDate(s.starts_at) }), ' · ' + App.fmtTime(s.starts_at)),
+          el('li', { text: s.venue }),
+          el('li', {}, el('strong', { text: App.fmtPrice(s.price_paise) }), s.booking_mode === 'native' ? ' · ' : '', s.booking_mode === 'native' ? App.seatsText(s) : ''))),
+      el('div', { class: 'card-act' }, actions));
   }
 
   try {
     const data = await api('GET', '/api/shows?' + [kind && 'kind=' + kind, 'page=' + page].filter(Boolean).join('&'));
     clear(list);
     if (!data.shows.length) list.append(el('p', { class: 'muted', text: 'No upcoming shows here yet.' }));
-    data.shows.forEach((s) => list.append(card(s)));
+    data.shows.forEach((s, i) => list.append(card(s, i === 0 && !kind && page === 1 && data.shows.length > 1)));
     const pages = Math.max(1, Math.ceil(data.total / data.page_size));
     const pager = document.getElementById('pager');
     if (pages > 1) {

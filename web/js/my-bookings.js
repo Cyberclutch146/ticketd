@@ -15,7 +15,7 @@
         try { await api('POST', `/api/me/bookings/${b.id}/cancel`); load(); }
         catch (e) { clear(err); App.message(err, e.message); cancel.disabled = false; }
       } });
-    return el('article', { class: 'card' },
+    return el('article', { class: 'card booking' },
       el('div', { class: 'ref', text: b.reference }),
       App.titles({ title: b.show_title, title_bn: b.show_title_bn }, 'h2'),
       el('ul', { class: 'meta' },
@@ -38,7 +38,7 @@
     }
     clear(box);
     if (!list.length) { box.append(el('p', { class: 'muted', text: 'You have no bookings yet.' }), el('a', { class: 'btn', href: '/', text: 'Browse shows' })); return; }
-    const grid = el('div', { class: 'grid' });
+    const grid = el('div', { class: 'grid two' });
     list.forEach((b) => grid.append(card(b)));
     box.append(grid);
   }

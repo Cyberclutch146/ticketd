@@ -90,7 +90,8 @@ static enum MHD_Result serve_static(struct MHD_Connection *conn, const char *met
         buf = read_file(path, &len);
     }
     if (!buf) return respond_error(conn, 404, "Not found");
-    return respond(conn, 200, mime_for(path), "public, max-age=60", buf, len, NULL);
+    return respond(conn, 200, mime_for(path),
+                   strstr(path, ".woff2") ? "public, max-age=31536000, immutable" : "public, max-age=60", buf, len, NULL);
 }
 
 /* ---- API ---------------------------------------------------------------- */

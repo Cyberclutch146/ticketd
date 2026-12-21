@@ -16,12 +16,13 @@
     clear(root);
     if (!b) { App.message(root, 'Booking not found.'); return; }
     root.append(
-      el('h1', { text: 'Booking received' }),
-      el('div', { class: 'panel' },
-        el('p', { class: 'muted', text: 'Your booking reference' }),
-        el('div', { class: 'ref', text: b.reference }),
-        el('p', {}, el('span', { class: 'badge ' + b.payment_status, text: b.payment_status }), ' ',
-          el('span', { class: 'badge ' + b.booking_status, text: b.booking_status })),
+      el('h1', { text: 'Your booking is in' }),
+      el('div', { class: 'panel ticket' },
+        el('div', { class: 'ref-box' },
+          el('p', { class: 'muted', text: 'Booking reference' }),
+          el('div', { class: 'ref', text: b.reference }),
+          el('p', {}, el('span', { class: 'badge ' + b.payment_status, text: b.payment_status }),
+            el('span', { class: 'badge ' + b.booking_status, text: b.booking_status }))),
         App.titles({ title: b.show_title, title_bn: b.show_title_bn }, 'h2'),
         el('ul', { class: 'meta' },
           el('li', { text: App.fmtDate(b.starts_at) + ' · ' + App.fmtTime(b.starts_at) }),
