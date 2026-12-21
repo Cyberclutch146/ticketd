@@ -1,0 +1,16 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "web/**/*.html"
+        ],
+        "createdAt": "2026-12-21T16:20:19.325Z"
+      }
+    ]
+  }
+}
