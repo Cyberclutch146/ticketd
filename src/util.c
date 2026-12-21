@@ -15,7 +15,9 @@
 int valid_len(const char *s, size_t min, size_t max)
 {
     if (!s) return 0;
-    size_t n = strlen(s);
+    size_t n = 0; /* count characters, not bytes: a Bengali letter is 3 bytes, and the DB CHECKs count characters */
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++)
+        if ((*p & 0xC0) != 0x80) n++;
     return n >= min && n <= max;
 }
 

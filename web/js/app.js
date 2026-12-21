@@ -64,7 +64,7 @@ const App = (() => {
 
   function seatsText(show) {
     if (show.seats_left <= 0) return el('span', { class: 'soldout', text: 'Sold out' });
-    return el('span', { class: show.seats_left <= 10 ? 'low' : '', text: show.seats_left + ' seats left' });
+    return el('span', { class: show.seats_left <= 10 ? 'low' : '', text: show.seats_left + (show.seats_left === 1 ? ' seat left' : ' seats left') });
   }
 
   const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : '#');

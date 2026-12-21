@@ -209,3 +209,13 @@ form.wide { max-width: 640px; }
 @media (min-width: 700px) { .grid.two { display: grid; grid-template-columns: 1fr 1fr; } }
 h1 .title-bn { font-size: clamp(1.9rem, 6vw, 2.75rem); line-height: 1.3; }
 h1 .title-en { font-size: 1.1rem; margin-top: 4px; }
+#show > a:first-child { display: inline-block; margin-bottom: 16px; }
+@media (max-width: 399px) {
+  .card { grid-template-columns: 64px minmax(0, 1fr); gap: 0 12px; padding-right: 16px; }
+  .stub b { font-size: 1.75rem; }
+  .stub span { font-size: .75rem; }
+  .title-bn { font-size: 1.3rem; }
+  .card.feature { padding-right: 0; }
+  main { padding-left: 16px; padding-right: 16px; }
+  .site { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+}

@@ -64,6 +64,17 @@ static DbStatus book(sqlite3 *db, long long show, int qty, NewBooking *nb)
     return db_book(db, show, 1, qty, "Cust", "9876543210", NULL, nb);
 }
 
+static void test_utf8_length(void)
+{
+    puts("length limits count characters, not bytes");
+    /* 60 Bengali letters = 180 bytes, within a 150-character limit */
+    char bn[600] = "";
+    for (int i = 0; i < 60; i++) strcat(bn, "\xe0\xa6\x95");
+    CHECK(valid_len(bn, 1, 150));
+    for (int i = 0; i < 100; i++) strcat(bn, "\xe0\xa6\x95");
+    CHECK(!valid_len(bn, 1, 150)); /* 160 characters */
+}
+
 static void test_capacity(void)
 {
     puts("capacity never exceeded");
@@ -208,6 +219,7 @@ static void test_util(void)
 int main(void)
 {
     test_util();
+    test_utf8_length();
     test_capacity();
     test_race_booking();
     test_race_cancel();
